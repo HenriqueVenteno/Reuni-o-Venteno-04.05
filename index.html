@@ -1,0 +1,215 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import base64
+from io import BytesIO
+import numpy as np
+
+# ==================== DADOS DO DRE ====================
+meses = ["Jan", "Fev", "Mar", "Abr"]
+receita_bruta = [6347757.05, 7294745.23, 9175593.27, 9148987.89]
+custo_csp = [3477305.03, 3907414.12, 4927102.32, 5356881.09]
+lucro_liquido = [-83247.61, 321024.54, 1012081.07, 603274.79]
+custo_financeiro = [491037.77, 460210.85, 595558.75, 532744.59]
+juros_antecipacao = [112035.52, 148914.82, 228619.79, 284719.86]
+
+# ==================== FUNÇÃO PARA CONVERTER GRÁFICO EM BASE64 ====================
+def grafico_para_base64():
+    buf = BytesIO()
+    plt.savefig(buf, format='png', dpi=100, bbox_inches='tight')
+    plt.close()
+    buf.seek(0)
+    return base64.b64encode(buf.read()).decode('utf-8')
+
+# ==================== GERA OS GRÁFICOS ====================
+plt.figure(figsize=(8,5))
+plt.plot(meses, [v/1e6 for v in receita_bruta], marker='o', label='Receita Bruta (Milhões)')
+plt.plot(meses, [v/1e6 for v in custo_csp], marker='s', label='Custo CSP (Milhões)')
+plt.plot(meses, [v/1e3 for v in lucro_liquido], marker='^', label='Lucro Líquido (Milhares)')
+plt.title('Evolução Financeira - Venteno 2026')
+plt.xlabel('Mês')
+plt.ylabel('Valor (R$)')
+plt.legend()
+plt.grid(True, alpha=0.3)
+grafico1 = grafico_para_base64()
+
+valores = [284719.86, 65046.71, 72223.80, 18427.85, 49423.28]
+categorias = ['Juros Antecipação', 'Encargos Emprést.', 'Juros Gerais', 'Tarifas/Multas', 'Seguro']
+plt.figure(figsize=(6,6))
+plt.pie(valores, labels=categorias, autopct='%1.1f%%', startangle=140)
+plt.title(f'Custo Financeiro de Abril (Total: R$ {sum(valores):,.2f})')
+grafico2 = grafico_para_base64()
+
+reducoes = [0, 0.1, 0.2, 0.3, 0.4]
+cenarios = ['Atual', '-10%', '-20%', '-30%', '-40%']
+juros_atual = juros_antecipacao[-1]
+lucro_atual = lucro_liquido[-1]
+lucro_sim = [lucro_atual + juros_atual * r for r in reducoes]
+plt.figure(figsize=(7,5))
+plt.bar(cenarios, [v/1e3 for v in lucro_sim], color='#F47920', alpha=0.8)
+plt.axhline(y=lucro_atual/1e3, color='gray', linestyle='--', label='Lucro Atual')
+plt.title('Simulação: Redução dos Juros de Antecipação (Abril)')
+plt.ylabel('Lucro Líquido (R$ Milhares)')
+plt.xlabel('Cenário')
+plt.legend()
+grafico3 = grafico_para_base64()
+
+x = np.arange(len(meses))
+largura = 0.3
+plt.figure(figsize=(8,5))
+plt.bar(x - largura/2, [v/1e3 for v in custo_financeiro], largura, label='Custo Financeiro (Milhares)', color='gray')
+plt.bar(x + largura/2, [v/1e3 for v in lucro_liquido], largura, label='Lucro Líquido (Milhares)', color='#F47920')
+plt.title('Lucro Líquido vs. Custo Financeiro Mensal')
+plt.xlabel('Mês')
+plt.ylabel('Valor (R$ Milhares)')
+plt.xticks(x, meses)
+plt.legend()
+grafico4 = grafico_para_base64()
+
+# ==================== HTML COM IDENTIDADE VISUAL (SEM REFERÊNCIA AO HENRIQUE E SEM LINHA ROB) ====================
+html = f"""
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reunião DRE – Venteno | 04/05/2026</title>
+    <style>
+        :root {{
+            --laranja: #F47920;
+            --cinza: #F0F0F0;
+            --branco: #FFFFFF;
+        }}
+        body {{
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px auto;
+            max-width: 1100px;
+            color: #333;
+            background-color: var(--cinza);
+            padding: 20px;
+            border-radius: 10px;
+        }}
+        h1, h2, h3 {{
+            color: var(--laranja);
+        }}
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: var(--branco);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }}
+        th, td {{
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            vertical-align: top;
+        }}
+        th {{
+            background-color: var(--laranja);
+            color: white;
+        }}
+        .grafico-container {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }}
+        .grafico {{
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            max-width: 48%;
+        }}
+        img {{
+            max-width: 100%;
+            height: auto;
+        }}
+    </style>
+</head>
+<body>
+    <h1>📋 Pauta Estratégica – Reunião de Alinhamento DRE</h1>
+    <p><strong>Data:</strong> 04/05/2026 | <strong>Objetivo:</strong> Alinhar critérios contábeis e financeiros do DRE.</p>
+    <p><strong>Presentes:</strong> Financeiro, Faturamento, Contabilidade.</p>
+
+    <h2>✅ 1. Pontos Fortes (O que está dando certo)</h2>
+    <table>
+        <tr><th>Ponto</th><th>Evidência (Abril)</th><th>Responsável</th></tr>
+        <tr><td>Receita Bruta Robusta</td><td>R$ 9,15 milhões (+44% vs Janeiro)</td><td>Comercial e Faturamento</td></tr>
+        <tr><td>Margem de Contribuição Saudável</td><td>Aproximadamente 25%</td><td>Operações e Precificação</td></tr>
+        <tr><td>Estrutura de Despesas Enxuta</td><td>Administrativo (R$ 230 mil) e Folha (R$ 672 mil) controlados</td><td>Administrativo e RH</td></tr>
+    </table>
+
+    <h2>🔍 2. Dúvidas a serem esclarecidas – Linha a Linha</h2>
+    <table>
+        <tr><th>Linha do DRE</th><th>Racional / Lógica da Dúvida</th><th>Questionamento para o Time</th></tr>
+        <tr>
+            <td><strong>CSP – Adiantamento Frete Agregado</strong></td>
+            <td>Explodiu de R$ 33 mil (Jan) para <strong>R$ 1,8 milhão (Abr)</strong>.</td>
+            <td><strong>Contabilidade:</strong> “O valor de ‘Adiantamento Frete Agregado’ em abril é integralmente uma despesa do período ou inclui valores que serão compensados em meses futuros?”</td>
+        </tr>
+        <tr>
+            <td><strong>CSP – Frete Agregado/Avulso</strong></td>
+            <td>Juntos, representam <strong>quase 40% da ROL</strong>.</td>
+            <td><strong>Operações:</strong> “Qual o % de fretes com frota própria vs. agregados? Existe meta de internalização de rotas?”</td>
+        </tr>
+        <tr>
+            <td><strong>Financeira – Juros de Antecipação</strong></td>
+            <td>Soma dos clientes deu <strong>R$ 285 mil em abril (47% do lucro)</strong>.</td>
+            <td><strong>Financeiro:</strong> “Qual a taxa média mensal de antecipação? Já simulamos dar desconto ao cliente para receber à vista?”</td>
+        </tr>
+        <tr>
+            <td><strong>Devolução de Empréstimos (extra-DRE)</strong></td>
+            <td>Amortização de <strong>R$ 422 mil em abril</strong> suga o caixa.</td>
+            <td><strong>Financeiro:</strong> “Qual o saldo total de empréstimos? Previsão de amortização para 6 e 12 meses?”</td>
+        </tr>
+        <tr>
+            <td><strong>Receita NFS-e</strong></td>
+            <td>Salto para <strong>R$ 213,6 mil (2,34% da ROB)</strong> em abril.</td>
+            <td><strong>Faturamento:</strong> “O que está sendo faturado como NFS-e? Armazenagens, taxas, outros serviços?”</td>
+        </tr>
+        <tr>
+            <td><strong>Deduções – ICMS</strong></td>
+            <td>ICMS de abril subiu para <strong>6,4% da ROB</strong> (vs. 4,3% em março).</td>
+            <td><strong>Fiscal:</strong> “O aumento é por mudança de perfil de rota (mais interestadual) ou ajuste de competências anteriores?”</td>
+        </tr>
+    </table>
+
+    <h2>🚀 3. Plano de Ação Imediato</h2>
+    <table>
+        <tr><th>Ação</th><th>Dono</th><th>Prazo</th><th>Como a Análise de Dados pode ajudar</th></tr>
+        <tr><td>1. Simular troca de Antecipação por Desconto ao Cliente</td><td>Financeiro / Comercial</td><td>Até 10/05</td><td>Criar simulação no Excel mostrando que dar 1% de desconto por pagamento em 7 dias pode gerar lucro adicional e fidelizar.</td></tr>
+        <tr><td>2. Consolidar dívidas e alongar perfil</td><td>Financeiro</td><td>Até 15/05</td><td>Projetar fluxo de caixa 12 meses e mostrar ao banco que a empresa é sólida, mas precisa de prazo maior para amortizar.</td></tr>
+        <tr><td>3. Revisar cálculo da receita por competência</td><td>Contabilidade / Faturamento</td><td>Até 10/05</td><td>Ajustar racional da ROB para refletir data do frete, e não emissão.</td></tr>
+        <tr><td>4. Analisar viabilidade de frota própria</td><td>Operações</td><td>Até 30/05</td><td>Com dados de frete agregado, calcular ponto de equilíbrio para aquisição de veículos próprios vs. terceiros.</td></tr>
+    </table>
+
+    <h2>📊 Gráficos de Análise</h2>
+    <div class="grafico-container">
+        <div class="grafico">
+            <img src="data:image/png;base64,{grafico1}" alt="Evolução Financeira">
+            <p><strong>Evolução Financeira (Jan–Abr)</strong></p>
+        </div>
+        <div class="grafico">
+            <img src="data:image/png;base64,{grafico2}" alt="Composição do Custo Financeiro">
+            <p><strong>Custo Financeiro de Abril</strong></p>
+        </div>
+        <div class="grafico">
+            <img src="data:image/png;base64,{grafico3}" alt="Simulação de Redução de Juros">
+            <p><strong>Impacto da Redução de Juros</strong></p>
+        </div>
+        <div class="grafico">
+            <img src="data:image/png;base64,{grafico4}" alt="Lucro vs Custo Financeiro">
+            <p><strong>Lucro vs. Custo Financeiro Mensal</strong></p>
+        </div>
+    </div>
+    <p style="text-align:center; color:#777; margin-top:30px;">VENTENO – Material de Apoio à Reunião de DRE · Maio 2026</p>
+</body>
+</html>
+"""
+
+with open('index.html', 'w', encoding='utf-8') as f:
+    f.write(html)
+
+print("Arquivo 'index.html' gerado com sucesso!")
+print("Substitua o arquivo no repositório GitHub por este novo index.html.")
